@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ใบขอจ้างพนักงาน - GFCA</title>
+<style>
+  @page { size: A4; margin: 10mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Sarabun', sans-serif; font-size: 11px; color: #111; background: #e0e0e0; }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 10mm 15mm;
+    margin: 20px auto;
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .header-left .doc-info { font-size: 10px; color: #555; }
+  .header-left .title { font-size: 13px; font-weight: 700; margin-top: 4px; }
+  .logo { font-size: 20px; font-weight: 700; color: #0c6583; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 6px; }
+  td, th { border: 1px solid #111; padding: 4px 6px; font-size: 10px; }
+  .section-header { background: #f0f0f0; text-align: center; font-weight: 700; font-size: 11px; }
+  .label { background: #f8f8f8; }
+  .checkbox {
+    width: 10px; height: 10px;
+    border: 1px solid #111;
+    display: inline-block;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 8px;
+    line-height: 10px;
+  }
+  .checkbox.checked { background: #111; color: #fff; }
+  .blank { border-bottom: 1px solid #111; display: inline-block; min-width: 50px; }
+  .blank-m { border-bottom: 1px solid #111; display: inline-block; min-width: 80px; }
+  .blank-l { border-bottom: 1px solid #111; display: inline-block; min-width: 280px; }
+  .blank-xl { border-bottom: 1px solid #111; display: inline-block; min-width: 440px; }
+  .sign-cell { height: 60px; vertical-align: bottom; }
+  .doc-footer { text-align: right; font-size: 9px; color: #888; margin-top: 6px; }
+
+  /* Print Bar */
+  .print-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: #0c6583;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    z-index: 999;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .print-bar span {
+    color: #fff; font-size: 15px; font-weight: 700; font-family: 'Sarabun', sans-serif;
+  }
+  .print-bar button {
+    padding: 8px 32px; font-size: 14px; font-family: 'Sarabun', sans-serif;
+    border: none; border-radius: 6px; cursor: pointer; font-weight: 700;
+  }
+  .btn-print { background: #fff; color: #0c6583; }
+  .btn-print:hover { background: #e0f4fa; }
+  .btn-close { background: transparent; color: #fff; border: 1px solid #fff !important; }
+  .btn-close:hover { background: rgba(255,255,255,0.15); }
+  .spacer { height: 60px; }
+
+  @media print {
+    body { background: #fff; }
+    .print-bar, .spacer { display: none !important; }
+    .page { margin: 0 auto; box-shadow: none; padding: 0 5mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="print-bar">
+  <span>Preview เอกสาร</span>
+  <button class="btn-print" onclick="window.print()">พิมพ์เอกสาร</button>
+  <button class="btn-close" onclick="window.close()">ปิด</button>
+</div>
+<div class="spacer"></div>
+
+<div class="page" id="form"></div>
+
+<script>
+  const p = new URLSearchParams(window.location.search);
+  const docno     = p.get('docno')     || '';
+  const docdate   = p.get('docdate')   || '';
+  const pos       = p.get('pos')       || '';
+  const dept      = p.get('dept')      || '';
+  const level     = p.get('level')     || '';
+  const empType   = p.get('emptype')   || '';
+  const qty       = p.get('qty')       || '';
+  const needDate  = p.get('needdate')  || '';
+  const reason    = p.get('reason')    || '';
+  const reasonTxt = p.get('reasontxt') || '';
+  const edu       = p.get('edu')       || '';
+  const major     = p.get('major')     || '';
+  const exp       = p.get('exp')       || '';
+  const skills    = p.get('skills')    || '';
+  const salary    = p.get('salary')    || '';
+  const note      = p.get('note')      || '';
+  const requester = p.get('requester') || '';
+  const headName  = p.get('head')      || '';
+  const hrName    = p.get('hr')        || '';
+  const approver  = p.get('approver')  || '';
+
+  function cb(checked) {
+    return checked
+      ? "<span class='checkbox checked'>&#10003;</span>"
+      : "<span class='checkbox'></span>";
+  }
+
+  document.getElementById('form').innerHTML = `
+    <div class="header">
+      <div class="header-left">
+        <div class="doc-info">เลขที่เอกสาร: <b>${docno}</b></div>
+        <div class="doc-info">วันที่: ${docdate}</div>
+        <div class="title">ใบขอจ้างพนักงาน (Hiring Request)</div>
+      </div>
+      <div class="logo">GFCA</div>
+    </div>
+
+    <table>
+      <tr><td colspan="4" class="section-header">ข้อมูลตำแหน่งที่ต้องการ</td></tr>
+      <tr>
+        <td class="label" style="width:22%">ตำแหน่งที่ต้องการ</td>
+        <td style="width:28%">${pos}</td>
+        <td class="label" style="width:22%">ฝ่าย/แผนก</td>
+        <td style="width:28%">${dept}</td>
+      </tr>
+      <tr>
+        <td class="label">ระดับพนักงาน</td>
+        <td>${level}</td>
+        <td class="label">ประเภทพนักงาน</td>
+        <td>
+          ${cb(empType === 'monthly')} รายเดือน &nbsp;
+          ${cb(empType === 'daily')} รายวัน
+        </td>
+      </tr>
+      <tr>
+        <td class="label">จำนวนที่ต้องการ</td>
+        <td><span class="blank">${qty}</span> อัตรา</td>
+        <td class="label">วันที่ต้องการ</td>
+        <td><span class="blank-m">${needDate}</span></td>
+      </tr>
+    </table>
+
+    <table>
+      <tr><td colspan="2" class="section-header">สาเหตุการจ้าง</td></tr>
+      <tr>
+        <td colspan="2">
+          ${cb(reason === 'replace')} ทดแทนพนักงานลาออก &nbsp;&nbsp;
+          ${cb(reason === 'expand')} ขยายงาน &nbsp;&nbsp;
+          ${cb(reason === 'new')} ตำแหน่งใหม่ &nbsp;&nbsp;
+          ${cb(reason === 'other')} อื่นๆ <span class="blank-m">${reasonTxt}</span>
+        </td>
+      </tr>
+    </table>
+
+    <table>
+      <tr><td colspan="2" class="section-header">คุณสมบัติที่ต้องการ</td></tr>
+      <tr>
+        <td class="label" style="width:28%">การศึกษา</td>
+        <td>
+          ${cb(edu === 'm6')} ม.6 &nbsp;
+          ${cb(edu === 'pvch')} ปวช. &nbsp;
+          ${cb(edu === 'pvs')} ปวส. &nbsp;
+          ${cb(edu === 'bachelor')} ปริญญาตรี
+        </td>
+      </tr>
+      <tr>
+        <td class="label">สาขาวิชา</td>
+        <td><span class="blank-l">${major}</span></td>
+      </tr>
+      <tr>
+        <td class="label">ประสบการณ์</td>
+        <td><span class="blank">${exp}</span> ปีขึ้นไป</td>
+      </tr>
+      <tr>
+        <td class="label">ทักษะพิเศษ</td>
+        <td><span class="blank-l">${skills}</span></td>
+      </tr>
+    </table>
+
+    <table>
+      <tr>
+        <td class="label" style="width:28%">อัตราค่าจ้างที่เสนอ</td>
+        <td><span class="blank-m">${salary}</span> บาท/เดือน</td>
+      </tr>
+    </table>
+
+    <table>
+      <tr>
+        <td style="height:30px">หมายเหตุ <span class="blank-xl">${note}</span></td>
+      </tr>
+      <tr><td style="height:20px"></td></tr>
+    </table>
+
+    <table>
+      <tr>
+        <th class="label" style="text-align:center;width:25%">ผู้ขอ</th>
+        <th class="label" style="text-align:center;width:25%">หัวหน้าแผนก</th>
+        <th class="label" style="text-align:center;width:25%">ผู้จัดการ HR</th>
+        <th class="label" style="text-align:center;width:25%">ผู้อนุมัติ</th>
+      </tr>
+      <tr>
+        <td class="sign-cell">ลงชื่อ <span class="blank">${requester}</span><br>วันที่ ___/___/___</td>
+        <td class="sign-cell">ลงชื่อ <span class="blank">${headName}</span><br>วันที่ ___/___/___</td>
+        <td class="sign-cell">ลงชื่อ <span class="blank">${hrName}</span><br>วันที่ ___/___/___</td>
+        <td class="sign-cell">ลงชื่อ <span class="blank">${approver}</span><br>วันที่ ___/___/___</td>
+      </tr>
+    </table>
+
+    <div class="doc-footer">F-HR-REC-001-00</div>
+  `;
+</script>
+</body>
+</html>
